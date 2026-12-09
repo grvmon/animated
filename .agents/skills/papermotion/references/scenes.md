@@ -118,6 +118,10 @@ const edit = new Edit<'wide' | 'close' | 'after'>('wide', {
   2. Cut the new camera.
   3. Draw the outgoing act, then call `tearWipe(ctx, u, () => drawIncoming())` or `irisWipe(ctx, u,
      center, …)` for about 0.35–0.9 s (sync a `pageTear` swipe cue to the seam).
+- **Never share an `Edit`-controlled `Camera` across a `tearWipe` or `irisWipe`:** `Edit` calls
+  `cam.cut(...)` on frame 1 of a new shot unless `cut: false`. Because wipes paint the incoming scene
+  *over* the already-drawn outgoing frame, mutating a shared camera jerks the outgoing layer behind
+  the wipe edge. Give each wiped act its own `Camera` and keep the outgoing camera untouched while `u < 1`.
 - **1:1 optical zoom handoffs (e.g. brochure page → full-screen floor plan):**
   When zooming into an in-world sheet onto a centered screen anchor `(540, safeCY)` on `V_H = 1920`,
   `Camera` centers world coords at `H / 2 = 960`, so ease `cam.y` to `worldTargetY + (960 - safeCY) / zoom`

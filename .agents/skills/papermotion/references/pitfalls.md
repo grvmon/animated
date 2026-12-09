@@ -65,6 +65,8 @@ Each of these happened. Check this list when something looks wrong.
 | Stray fingertip or dashed border grazes edge during zoom dive | Holding hands / headers kept full-opacity through zoom | Fade hands & top headers out (`smoothstep(0.32, 0.72, u)`) before reaching viewport rims |
 | Redundant text clutters frame when captions are added | Same phrase rendered both inside the scene card and in subtitle bar | Let word-by-word gliding editorial pill subtitles carry spoken CTAs (`y = 1318–1370`, clipping inverted `#F6F1E8` text smoothly inside a gliding `#2B2D31`/`#9E3F23` pill) |
 | Lifestyle characters wash into stone sidewalk background | Mid-orange shirts and cream pants on `#EADBC6` stone | Tailor deep contrasting UHNI tones (navy/burgundy/emerald) + collar/bag accents matched into top-down view |
+| Outgoing scene jumps backward or 2× under `tearWipe` | Shared `Camera` mutated by `Edit` (`cam.cut()`) on frame 1 of incoming shot | Give each wiped act its own `Camera` and hold the outgoing camera steady until the wipe finishes (`u >= 1`) |
+| Hard 1-frame color switch or prop pop mid-beat | Boolean/threshold ternary (`u > 0.25 ? colB : colA` or `if (open > 0.35)`) | Cross-blend hex fills with `lerpHexColor` + `smoothstep` and fade revealed prop groups via `paper.layer(alpha, ...)` |
 
 ## Story
 

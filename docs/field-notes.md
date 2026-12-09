@@ -397,6 +397,12 @@ Clawd, a snowball that grows until it escapes down a hill, and a tree that drops
   with `sidechaincompress`.
 - **Measure `mini` thumbnail bounds, elevate character wardrobe contrast, & use gliding word-pill subtitles.**
   Check compact `mini` card dimensions separately from full-floor pull-backs so all comparison plans align flush;
-  dress walkers in tailored deep high-contrast tones (midnight navy, wine burgundy, emerald pine, graphite, sable)
+  dressed walkers in tailored deep high-contrast tones (midnight navy, wine burgundy, emerald pine, graphite, sable)
   matched across elevation and overhead views; and replace static CTA text with a single deterministic rounded pill
   (`#2B2D31` / `#9E3F23`, inverting text to `#F6F1E8` inside its clipped path) that glides smoothly word-by-word.
+- **Keep wiped act cameras independent, eliminate threshold pops, and verify dense transition strips.**
+  Sharing one `Edit`-controlled `Camera` across a `tearWipe` seam triggers `cam.cut()` on frame 1 of the incoming shot,
+  jerking the already-drawn outgoing scene behind the wipe; giving each wiped act its own `Camera` (`cam`, `camS2`,
+  `camPlan`, `camS7`), replacing ternary wall/prop thresholds with `lerpHexColor` + `paper.layer(alpha, ...)` fades,
+  and inspecting 16 consecutive rendered frames (`select='between(n,a,b)',tile=8x2`) around every cut caught and
+  eliminated every transition jerk across all 6 scenes.

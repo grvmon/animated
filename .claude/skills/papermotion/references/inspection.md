@@ -29,14 +29,16 @@ pnpm typecheck && pnpm test
    Most bugs show here: late arrivals, a beat skipped, an event firing at once, an actor off-screen,
    `NaN`.
 2. **A contact sheet of stills** across the whole timeline (8–12 times). Check that the story reads,
-   the framing, parallax, and that every set has its layers. For `9:16` social outputs, overlay the
-   safe-area box (`ffmpeg -vf "drawbox=x=65:y=269:w=950:h=979:color=red@0.85:t=4"`) onto `out/grab/`
+   the framing, parallax, and that every set has its layers. For `1080×1920` `9:16` social outputs, overlay
+   the safe-area box (`ffmpeg -vf "drawbox=x=65:y=269:w=950:h=979:color=red@0.85:t=4"`) onto `out/grab/`
    frames in scratch space before committing to a full `pnpm render`.
 3. **Full resolution on key frames:** faces, contacts, silhouettes, seams, proportions, brand-mark clearance
    on zoom peaks, line weights in close-ups.
-4. **Render, then look at the video's sheet** (2 fps) AND spot-check tail frames of the final `out/<name>.mp4`
-   for timing, transitions, and contrast. Also inspect `out/<name>_audio.png` (no multi-second black
-   silence holes; clean FO/SFX peak hierarchy).
+4. **Render, then look at the video's sheet** (`2 fps`) AND extract dense 16-frame transition strips
+   (`ffmpeg -vf "select='between(n,a,b)',scale=270:480,tile=8x2" -frames:v 1`) around every cut, wipe, and
+   color/prop reveal—`2 fps` sheets miss `0.34 s` `tearWipe` seams and 1-frame camera/color snaps. Also
+   spot-check tail frames of `out/<name>.mp4` and inspect `out/<name>_audio.png` (no multi-second black
+   silence holes; clean VO/SFX peak hierarchy).
 5. **Measure motion problems numerically.** Log how far points move per frame. Anything over about 12
    px in one frame on a strand is a jump.
 
