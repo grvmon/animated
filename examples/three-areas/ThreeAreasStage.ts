@@ -1,7 +1,6 @@
 import {
   Beats,
   Camera,
-  Edit,
   Spring,
   Stage,
   type Stereo,
@@ -23,15 +22,6 @@ import { drawMinimalEditorialCaptions } from './captions';
 import { PlanFamily, StreetDog, StreetPerson } from './cast';
 import { type AreaBeat, buildThreeAreasSoundtrack } from './sound';
 
-type AreaShot =
-  | 's1Wide'
-  | 's2Brochure'
-  | 's3Carpet'
-  | 's4Exclude'
-  | 's5BuiltUp'
-  | 's6WholeFloor'
-  | 's7Compare';
-
 /**
  * 29.0s vertical 9:16 editorial paper-cut explainer (`ThreeAreasStage`):
  * Continuous Bengaluru family cast (`Male`, `Female`, `Kid`, `Dog`) powered by
@@ -41,8 +31,10 @@ type AreaShot =
  */
 export class ThreeAreasStage extends Stage {
   private readonly cam = new Camera(540, { width: V_W, height: V_H, stiffness: 4.8, damping: 5.2, handheld: 0.65 });
+  private readonly camS2 = new Camera(540, { width: V_W, height: V_H, stiffness: 5.2, damping: 5.4, handheld: 0.35 });
+  private readonly camPlan = new Camera(540, { width: V_W, height: V_H, stiffness: 4.8, damping: 5.2, handheld: 0.4 });
+  private readonly camS7 = new Camera(540, { width: V_W, height: V_H, stiffness: 4.8, damping: 5.2, handheld: 0.35 });
   private readonly beats: Beats<AreaBeat>;
-  private readonly edit: Edit<AreaShot>;
 
   // Exterior Scene 1 sidewalk family (`Skeleton + Gait + Strand`)
   private readonly streetMale: StreetPerson;
@@ -133,7 +125,10 @@ export class ThreeAreasStage extends Stage {
         next: ({ since }) => (since >= 4.5 ? 'scene3' : false),
       },
       scene3: {
-        enter: () => once('s3_pop', () => this.cue('carpetPop', { gain: 0.85, pan: 0 })),
+        enter: () => {
+          once('s3_tear', () => this.cue('pageTear', { gain: 0.65, pan: 0.08 }));
+          once('s3_pop', () => this.cue('carpetPop', { gain: 0.85, pan: 0 }));
+        },
         during: ({ since }) => {
           this.furnitureU = 1;
           this.carpetU = 1;
@@ -202,102 +197,13 @@ export class ThreeAreasStage extends Stage {
         after: 9.0,
       },
     });
-
-    this.edit = new Edit<AreaShot>('s1Wide', {
-      s1Wide: {
-        frame: ({ since }) => {
-          const u = clamp(since / 3.7);
-          const zoom = 1.0 + u * 0.08;
-          return {
-            x: 540 + u * 12,
-            y: 758 + 202 / zoom,
-            zoom,
-            handheld: 0.65,
-          };
-        },
-        next: () => (this.beats.current === 'scene2' ? 's2Brochure' : false),
-      },
-      s2Brochure: {
-        frame: ({ since }) => {
-          const u = smoothstep(1.25, 3.95, since);
-          const zoom = 1.0 + u * 2.02;
-          return {
-            x: 540 + u * 165,
-            y: 960 * (1 - u) + (752 + 200 / zoom) * u,
-            zoom,
-            handheld: 0.38 * (1 - u * 0.35),
-          };
-        },
-        next: () => (this.beats.current === 'scene3' ? 's3Carpet' : false),
-      },
-      s3Carpet: {
-        frame: ({ since }) => {
-          const zoom = 1.1 - smoothstep(0, 1.0, since) * 0.05;
-          return {
-            x: 540,
-            y: 760 + 200 / zoom,
-            zoom,
-            handheld: 0.4,
-          };
-        },
-        next: () => (this.beats.current === 'scene4' ? 's4Exclude' : false),
-      },
-      s4Exclude: {
-        frame: ({ since }) => {
-          const push = Math.sin(clamp(since / 1.8) * Math.PI);
-          const zoom = 1.05 + push * 0.08;
-          return {
-            x: 540,
-            y: 760 + 200 / zoom + push * 40,
-            zoom,
-            handheld: 0.45,
-          };
-        },
-        cut: false,
-        next: () => (this.beats.current === 'scene5' ? 's5BuiltUp' : false),
-      },
-      s5BuiltUp: {
-        frame: ({ since }) => {
-          const zoom = 1.05 - smoothstep(0, 0.9, since) * 0.03;
-          return {
-            x: 540,
-            y: 760 + 200 / zoom,
-            zoom,
-            handheld: 0.4,
-          };
-        },
-        cut: false,
-        next: () => (this.beats.current === 'scene6' ? 's6WholeFloor' : false),
-      },
-      s6WholeFloor: {
-        frame: ({ since }) => {
-          const pull = smoothstep(0.0, 1.35, since);
-          return {
-            x: 540,
-            y: 956 - pull * 66,
-            zoom: 1.02 - pull * 0.47,
-            handheld: 0.45,
-          };
-        },
-        cut: false,
-        next: () => (this.beats.current === 'scene7' ? 's7Compare' : false),
-      },
-      s7Compare: {
-        frame: ({ since }) => {
-          const zoom = 1.0 + clamp(since / 8.85) * 0.03;
-          return {
-            x: 540,
-            y: 758 + 202 / zoom,
-            zoom,
-            handheld: 0.35,
-          };
-        },
-      },
-    });
   }
 
   protected start(): void {
     this.cam.cut({ x: 540, y: 960, zoom: 1.0, handheld: 0.65 });
+    this.camS2.cut({ x: 540, y: 960, zoom: 1.0, handheld: 0.35 });
+    this.camPlan.cut({ x: 540, y: 760 + 200 / 1.08, zoom: 1.08, handheld: 0.4 });
+    this.camS7.cut({ x: 540, y: 960, zoom: 1.0, handheld: 0.35 });
   }
 
   protected update(t: number, dt: number): void {
@@ -309,7 +215,6 @@ export class ThreeAreasStage extends Stage {
       this.openSpring.step({ x: b === 'scene2' || b === 'scene3' ? 1 : 0, y: 0 }, dt);
       this.wallLiftSpring.step({ x: b === 'scene5' || b === 'scene6' || b === 'scene7' ? 1 : 0, y: 0 }, dt);
       this.heroSpotlightSpring.step({ x: b === 'scene7' && since >= 4.55 ? 1 : 0, y: 0 }, dt);
-      this.edit.update(t, dt);
     }
 
     // Scene 1 sidewalk family animation (`Skeleton + Gait + Strand`)
@@ -378,14 +283,59 @@ export class ThreeAreasStage extends Stage {
   }
 
   protected lateUpdate(t: number, dt: number): void {
-    this.edit.apply(this.cam, t, dt);
+    const b = this.beats.current;
+    const since = this.beats.since(t);
+
+    if (b === 'scene1' || t < 4.1) {
+      const u = clamp(t / 3.7);
+      const zoom = 1.0 + u * 0.08;
+      this.cam.frame({ x: 540 + u * 12, y: 758 + 202 / zoom, zoom, handheld: 0.65 }, dt, t);
+    }
+    if (b === 'scene2' || (t >= 3.7 && t < 8.6)) {
+      const s2u = smoothstep(1.25, 3.95, clamp((t - 3.7) / 4.5) * 4.5);
+      const zoom = 1.0 + s2u * 2.02;
+      this.camS2.frame(
+        { x: 540 + s2u * 165, y: 960 * (1 - s2u) + (752 + 200 / zoom) * s2u, zoom, handheld: 0.38 * (1 - s2u * 0.35) },
+        dt,
+        t,
+      );
+    }
+    if (b === 'scene3' || b === 'scene4' || b === 'scene5' || b === 'scene6' || (t >= 20.15 && t < 20.65)) {
+      let fx = 540;
+      let fz = 1.08;
+      let fy = 760 + 200 / fz;
+      let fh = 0.4;
+      if (b === 'scene3') {
+        fz = 1.08 - smoothstep(0, 1.0, since) * 0.03;
+        fy = 760 + 200 / fz;
+      } else if (b === 'scene4') {
+        const push = Math.sin(clamp(since / 1.8) * Math.PI);
+        fz = 1.05 + push * 0.08;
+        fy = 760 + 200 / fz + push * 40;
+        fh = 0.45;
+      } else if (b === 'scene5') {
+        fz = 1.05 - smoothstep(0, 0.9, since) * 0.03;
+        fy = 760 + 200 / fz;
+      } else {
+        const s6Since = b === 'scene6' ? since : 4.55;
+        const pull = smoothstep(0.0, 1.35, s6Since);
+        fy = 956 - pull * 66;
+        fz = 1.02 - pull * 0.47;
+        fh = 0.45;
+      }
+      this.camPlan.frame({ x: fx, y: fy, zoom: fz, handheld: fh }, dt, t);
+    }
+    if (b === 'scene7') {
+      const zoom = 1.0 + clamp(since / 8.85) * 0.03;
+      this.camS7.frame({ x: 540, y: 758 + 202 / zoom, zoom, handheld: 0.35 }, dt, t);
+    }
   }
 
   probe(): Record<string, unknown> {
     return {
       ...super.probe(),
       beat: this.beats.current,
-      shot: this.edit.current,
+      shot: this.beats.current,
       dadStreetX: Math.round(this.streetMale.posX),
       dogStreetX: Math.round(this.streetDog.posX),
       carpet: Number(this.carpetU.toFixed(2)),
@@ -429,10 +379,10 @@ export class ThreeAreasStage extends Stage {
   }
 
   private drawScene2Frame(t: number): void {
-    const { paper, cam } = this;
-    drawPaperBackdrop(paper, cam, t, { tabletop: true });
+    const { paper, camS2 } = this;
+    drawPaperBackdrop(paper, camS2, t, { tabletop: true });
     paper.edgeColor = 'rgba(255, 248, 236, 0.32)';
-    cam.layer(paper, 1, () => {
+    camS2.layer(paper, 1, () => {
       drawBrochureAndHands(paper, { x: 540, y: 740 }, {
         openU: this.brochureOpen,
         shrinkReveal: this.brochureShrink,
@@ -444,10 +394,10 @@ export class ThreeAreasStage extends Stage {
   }
 
   private drawScene3To6Frame(t: number): void {
-    const { paper, cam } = this;
-    drawPaperBackdrop(paper, cam, t, { tabletop: true });
+    const { paper, camPlan } = this;
+    drawPaperBackdrop(paper, camPlan, t, { tabletop: true });
     paper.edgeColor = 'rgba(255, 248, 236, 0.3)';
-    cam.layer(paper, 1, () => {
+    camPlan.layer(paper, 1, () => {
       // Preserve Scene 2's zoomed #FAF5EC brochure right page across Scenes 3–5, receding smoothly in Scene 6
       const brochureSheetFade = 1 - smoothstep(0.05, 0.55, this.superBuiltUpU);
       if (brochureSheetFade > 0.02) {
@@ -516,10 +466,10 @@ export class ThreeAreasStage extends Stage {
   }
 
   private drawScene7Frame(t: number): void {
-    const { paper, cam } = this;
-    drawPaperBackdrop(paper, cam, t, { tabletop: true });
+    const { paper, camS7 } = this;
+    drawPaperBackdrop(paper, camS7, t, { tabletop: true });
     paper.edgeColor = 'rgba(255, 248, 236, 0.28)';
-    cam.layer(paper, 1, () => {
+    camS7.layer(paper, 1, () => {
       const f = clamp(this.s7HeroFocus);
       const ctx = paper.context;
 
@@ -670,7 +620,13 @@ export class ThreeAreasStage extends Stage {
         this.drawScene2Frame(t);
       }
     } else if (b === 'scene3' || b === 'scene4' || b === 'scene5' || b === 'scene6') {
-      this.drawScene3To6Frame(t);
+      const s3Since = t - 8.2;
+      if (b === 'scene3' && s3Since >= 0 && s3Since < 0.34) {
+        this.drawScene2Frame(t);
+        tearWipe(ctx, clamp(s3Since / 0.34), () => this.drawScene3To6Frame(t), { seed: 94, angle: 0.08 });
+      } else {
+        this.drawScene3To6Frame(t);
+      }
     } else {
       const s7Since = t - 20.15;
       if (s7Since < 0.42) {

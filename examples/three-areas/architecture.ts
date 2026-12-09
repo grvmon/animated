@@ -441,6 +441,18 @@ export interface FloorPlanOpts {
   seed?: number;
 }
 
+function lerpHexColor(a: string, b: string, u: number): string {
+  const t = clamp(u);
+  if (t <= 0) return a;
+  if (t >= 1) return b;
+  const pa = parseInt(a.slice(1), 16);
+  const pb = parseInt(b.slice(1), 16);
+  const r = Math.round(((pa >> 16) & 255) * (1 - t) + ((pb >> 16) & 255) * t);
+  const g = Math.round(((pa >> 8) & 255) * (1 - t) + ((pb >> 8) & 255) * t);
+  const bl = Math.round((pa & 255) * (1 - t) + (pb & 255) * t);
+  return `#${((1 << 24) | (r << 16) | (g << 8) | bl).toString(16).slice(1)}`;
+}
+
 /**
  * Canonical 2BHK top-down architectural floor plan (`drawCanonicalFloorPlan`):
  * Shared single geometric source of truth across Scenes 2, 3, 4, 5, 6, and 7.
@@ -719,22 +731,11 @@ export function drawCanonicalFloorPlan(
     });
   }
 
-  // 2. BUILT-UP AREA ARCHITECTURAL EXTERIOR SHELL (No floating picture frame!)
-  // Scene 5 converts the actual thick structural external wall ring & balcony allowance into Slate-Blue
+  // 2. BUILT-UP AREA ARCHITECTURAL EXTERIOR SHELL (Smooth color cross-blends — zero 1-frame color snap!)
   const bu = smoothstep(0, 1, builtU);
-  const outerWallCol =
-    bu > 0.25
-      ? AREAS_PALETTE.slateBlue
-      : exGrey > 0.25
-        ? AREAS_PALETTE.mutedGreyDark
-        : '#D4C5B2';
-
-  const balconyBg =
-    bu > 0.35
-      ? '#5D7D92'
-      : exGrey > 0.15
-        ? AREAS_PALETTE.mutedGrey
-        : '#EBE2D5';
+  const eg = smoothstep(0, 1, exGrey);
+  const outerWallCol = lerpHexColor(lerpHexColor('#D4C5B2', AREAS_PALETTE.mutedGreyDark, eg), AREAS_PALETTE.slateBlue, bu);
+  const balconyBg = lerpHexColor(lerpHexColor('#EBE2D5', AREAS_PALETTE.mutedGrey, eg), '#5D7D92', bu);
 
   const carpetFill = '#F7F1E7';
 

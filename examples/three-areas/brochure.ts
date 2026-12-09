@@ -186,24 +186,27 @@ export function drawBrochureAndHands(paper: Paper, center: V, o: BrochureOpts): 
     },
   );
 
-  // Render exact Scene 1 residence onto the left brochure illustration window
-  if (open > 0.35) {
-    paper.clip(
-      [
-        { x: -pageW + 20, y: -pageH * 0.44 },
-        { x: -20, y: -pageH * 0.44 },
-        { x: -20, y: pageH * 0.24 },
-        { x: -pageW + 20, y: pageH * 0.24 },
-      ],
-      () => {
-        drawEditorialApartment(paper, { x: -pageW * 0.45, y: pageH * 0.19 }, {
-          frontW: 138,
-          sideW: 58,
-          height: 220,
-          seed: seed + 10,
-        });
-      },
-    );
+  // Render exact Scene 1 residence onto the left brochure illustration window with smooth fade-in (no 1-frame pop)
+  const leftAptAlpha = smoothstep(0.16, 0.52, open);
+  if (leftAptAlpha > 0.02) {
+    paper.layer(leftAptAlpha, () => {
+      paper.clip(
+        [
+          { x: -pageW + 20, y: -pageH * 0.44 },
+          { x: -20, y: -pageH * 0.44 },
+          { x: -20, y: pageH * 0.24 },
+          { x: -pageW + 20, y: pageH * 0.24 },
+        ],
+        () => {
+          drawEditorialApartment(paper, { x: -pageW * 0.45, y: pageH * 0.19 }, {
+            frontW: 138,
+            sideW: 58,
+            height: 220,
+            seed: seed + 10,
+          });
+        },
+      );
+    });
   }
   ctx.restore();
 
