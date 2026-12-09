@@ -172,16 +172,17 @@ export class ThreeAreasStage extends Stage {
         next: ({ since }) => (since >= 1.9 ? 'scene6' : false),
       },
       scene6: {
-        enter: () => once('s6_u1', () => this.cue('floorUnfold', { gain: 0.85, pan: -0.25 })),
+        enter: () => {},
         during: ({ since }) => {
           this.carpetU = 1;
           this.carpetSweep = 1;
           this.furnitureU = 1;
           this.builtUpU = 1;
-          this.superBuiltUpU = smoothstep(0.25, 2.25, since);
-          if (since > 0.45) once('s6_u2', () => this.cue('floorUnfold', { gain: 0.78, pan: 0.25 }));
-          if (since > 0.9) once('s6_u3', () => this.cue('floorUnfold', { gain: 0.74, pan: 0 }));
-          if (since > 1.55) once('s6_lift', () => this.cue('liftChime', { gain: 0.82, pan: 0 }));
+          this.superBuiltUpU = smoothstep(0.55, 2.35, since);
+          if (since > 0.55) once('s6_u1', () => this.cue('floorUnfold', { gain: 0.85, pan: -0.25 }));
+          if (since > 0.95) once('s6_u2', () => this.cue('floorUnfold', { gain: 0.78, pan: 0.25 }));
+          if (since > 1.35) once('s6_u3', () => this.cue('floorUnfold', { gain: 0.74, pan: 0 }));
+          if (since > 1.75) once('s6_lift', () => this.cue('liftChime', { gain: 0.82, pan: 0 }));
         },
         next: ({ since }) => (since >= 4.55 ? 'scene7' : false),
       },
@@ -270,7 +271,7 @@ export class ThreeAreasStage extends Stage {
       },
       s6WholeFloor: {
         frame: ({ since }) => {
-          const pull = smoothstep(0.1, 2.3, since);
+          const pull = smoothstep(0.0, 1.35, since);
           return {
             x: 540,
             y: 956 - pull * 66,
@@ -669,17 +670,7 @@ export class ThreeAreasStage extends Stage {
         this.drawScene2Frame(t);
       }
     } else if (b === 'scene3' || b === 'scene4' || b === 'scene5' || b === 'scene6') {
-      const s3Since = t - 8.2;
-      if (b === 'scene3' && s3Since >= 0 && s3Since < 0.34) {
-        this.drawScene2Frame(t);
-        const fade = smoothstep(0, 0.34, s3Since);
-        ctx.save();
-        ctx.globalAlpha = fade;
-        this.drawScene3To6Frame(t);
-        ctx.restore();
-      } else {
-        this.drawScene3To6Frame(t);
-      }
+      this.drawScene3To6Frame(t);
     } else {
       const s7Since = t - 20.15;
       if (s7Since < 0.42) {
